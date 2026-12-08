@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-skin="dark" data-palette="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Minha Glicemia</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0f14;
+      --surface: #161922;
+      --surface-2: #1f2430;
+      --surface-3: #282e3d;
+      --fg: #f3f5f8;
+      --mut: #949cb0;
+      --border: rgba(255, 255, 255, 0.09);
+      --grid: rgba(255, 255, 255, 0.07);
+      --primary: #0ea5e9;
+      --on-primary: #ffffff;
+      --accent: #7c3aed;
+      --on-accent: #ffffff;
+      --low: #f87171;
+      --low-bg: rgba(248, 113, 113, 0.14);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --high: #fbbf24;
+      --high-bg: rgba(251, 191, 36, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --radius: 20px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    :root[data-skin="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --surface-3: #cbd5e1;
+      --fg: #0f172a;
+      --mut: #475569;
+      --border: rgba(15, 23, 42, 0.1);
+      --grid: rgba(15, 23, 42, 0.08);
+      --low: #dc2626;
+      --low-bg: rgba(220, 38, 38, 0.1);
+      --ok: #059669;
+      --ok-bg: rgba(5, 150, 105, 0.11);
+      --high: #d97706;
+      --high-bg: rgba(217, 119, 6, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    :root[data-palette="emerald"] { --primary: #10b981; --accent: #0d9488; }
+    :root[data-palette="rose"] { --primary: #f43f5e; --accent: #9333ea; }
+    :root[data-palette="amber"] { --primary: #f59e0b; --accent: #ea580c; }
+    :root[data-palette="nord"] { --primary: #38bdf8; --accent: #6366f1; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      min-height: 100%;
+      line-height: 1.45;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* Inputs sempre clicáveis e sem zoom no iOS/Android */
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font: 500 16px var(--font);
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      position: relative;
+      z-index: 2;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    button {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      color: var(--fg);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-accent { background: var(--accent); color: var(--on-accent); }
+    .btn-danger { background: var(--low-bg); color: var(--low); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 17px; flex: none; }
+
+    /* Layout Shell Responsivo */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      width: 256px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 14px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      flex: none;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--mut);
+      font-size: 14px;
+    }
+
+    .nav-btn:hover { background: var(--surface-2); color: var(--fg); }
+    .nav-btn[aria-current="page"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Mobile Header + Tabs */
+    .mobile-top {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .mobile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px 6px;
+    }
+
+    .mobile-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px 10px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mobile-tabs::-webkit-scrollbar { display: none; }
+
+    .mobile-tabs button {
+      flex: 1;
+      min-width: 62px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--mut);
+      white-space: nowrap;
+    }
+
+    .mobile-tabs button[aria-current="page"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Conteúdo Principal */
+    .main {
+      flex: 1;
+      margin-left: 256px;
+      padding: 28px 32px 60px;
+      max-width: 1320px;
+    }
+
+    .topbar-desktop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .topbar-desktop h2 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mut);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mut);
+      flex: none;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--high); }
+    .dot.err { background: var(--low); }
+
+    @media (max-width: 899px) {
+      .sidebar, .topbar-desktop { display: none; }
+      .mobile-top { display: block; }
+      .layout { display: block; }
+      .main {
+        margin-left: 0;
+        padding: 16px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 899px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card { margin-top: 16px; }
+    .grid-2 > .card + .card { margin-top: 0; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sub {
+      color: var(--mut);
+      font-size: 12.5px;
+    }
+
+    /* Hero Glicemia */
+    .hero {
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border-left: 5px solid var(--primary);
+    }
+    .hero.low { border-left-color: var(--low); }
+    .hero.ok { border-left-color: var(--ok); }
+    .hero.high { border-left-color: var(--high); }
+
+    .hero-val {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill.low { background: var(--low-bg); color: var(--low); }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.high { background: var(--high-bg); color: var(--high); }
+
+    .alert-hypo {
+      background: var(--low-bg);
+      border: 1px solid var(--low);
+      color: var(--fg);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .alert-hypo b { color: var(--low); display: block; margin-bottom: 4px; }
+
+    /* Barra TIR */
+    .tir-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      display: flex;
+      margin: 12px 0 8px;
+    }
+
+    .tir-seg { height: 100%; transition: width 0.3s ease; }
+
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--mut);
+    }
+
+    .stat-box b {
+      display: block;
+      font-size: 20px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lista de Registros */
+    .rec-item {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      color: var(--fg);
+    }
+
+    .rec-badge {
+      min-width: 54px;
+      height: 50px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      flex: none;
+    }
+    .rec-badge.low { color: var(--low); border-color: var(--low); }
+    .rec-badge.ok { color: var(--ok); border-color: var(--ok); }
+    .rec-badge.high { color: var(--high); border-color: var(--high); }
+
+    .rec-info { flex: 1; min-width: 0; }
+    .rec-info strong { display: block; font-size: 14px; }
+    .rec-info small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+
+    /* Segmentos e Gráficos */
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .seg-group button {
+      background: transparent;
+      color: var(--mut);
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .seg-group button[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .chart-wrap {
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 12px 8px 6px;
+      margin-top: 12px;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Formulários */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mut);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--primary);
+      flex: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Modal Customizado (Compatível com Mobile & Desktop) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 17px; }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-foot {
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+    }
+
+    .modal-foot button { flex: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      max-width: calc(100% - 28px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* Impressão / Relatório Médico */
+    @media print {
+      .sidebar, .mobile-top, .topbar-desktop, .no-print { display: none !important; }
+      .main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="layout">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🩸</div>
+        <div>
+          <h1>Minha Glicemia</h1>
+          <div class="sub" id="desk-sync-label">Armazenamento local</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="desk-add-btn" style="width:100%;padding:12px">+ Novo registro</button>
+
+      <nav class="nav-list" id="desk-nav" aria-label="Menu principal"></nav>
+
+      <div class="sidebar-foot">
+        <button type="button" id="desk-drive-btn" class="btn-accent" style="width:100%">☁️ Conectar Google Drive</button>
+        <button type="button" id="desk-skin-btn" style="width:100%">☀️ Tema claro</button>
+      </div>
+    </aside>
+
+    <!-- Topo Mobile -->
+    <header class="mobile-top">
+      <div class="mobile-bar">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <div class="brand-icon" style="width:32px;height:32px;font-size:15px">🩸</div>
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:15px;line-height:1.1">Minha Glicemia</div>
+            <div class="sub" id="mob-sync-label" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Salvo localmente</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex:none">
+          <button type="button" class="btn-icon" id="mob-drive-btn" title="Google Drive" aria-label="Sincronizar Google Drive">☁️</button>
+          <button type="button" class="btn-icon" id="mob-skin-btn" title="Alternar tema" aria-label="Alternar tema">☀️</button>
+          <button type="button" class="btn-primary btn-icon" id="mob-add-btn" title="Novo registro" aria-label="Novo registro">+</button>
+        </div>
+      </div>
+      <nav class="mobile-tabs" id="mob-nav" aria-label="Abas"></nav>
+    </header>
+
+    <!-- Área Principal -->
+    <main class="main">
+      <div class="topbar-desktop">
+        <h2 id="page-title">Início</h2>
+        <div class="status-chip">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Pronto</span>
+        </div>
+      </div>
+
+      <div id="view-root"></div>
+    </main>
+  </div>
+
+  <!-- Modal de Registro -->
+  <div id="rec-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Novo registro</h3>
+        <button type="button" class="btn-icon" id="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <form id="rec-form" style="display:contents">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="field">
+              <label for="f-date">Data</label>
+              <input type="date" id="f-date" required>
+            </div>
+            <div class="field">
+              <label for="f-time">Hora</label>
+              <input type="time" id="f-time" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-glucose">Glicemia (mg/dL)</label>
+            <input type="number" id="f-glucose" min="15" max="900" step="1" inputmode="numeric" required style="font-size:22px;font-weight:700">
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-cat">Momento / Categoria</label>
+              <select id="f-cat">
+                <option value="Jejum">Jejum</option>
+                <option value="Pré-refeição">Pré-refeição</option>
+                <option value="Pós-refeição">Pós-refeição</option>
+                <option value="Pré-treino">Pré-treino</option>
+                <option value="Pós-treino">Pós-treino</option>
+                <option value="Antes de dormir">Antes de dormir</option>
+                <option value="Madrugada">Madrugada</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-workout">Contexto de treino</label>
+              <select id="f-workout">
+                <option value="Nenhum">Nenhum</option>
+                <option value="Cardio">Cardio / Aeróbico</option>
+                <option value="Musculação">Musculação / Força</option>
+                <option value="Misto">Misto / Esporte</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="f-post2h">
+            <span>Medição de 2h após refeição</span>
+          </label>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-carbs">Carboidratos (g)</label>
+              <input type="number" id="f-carbs" min="0" max="600" step="any" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="f-rapid">Insulina rápida (U)</label>
+              <input type="number" id="f-rapid" min="0" max="150" step="any" inputmode="decimal" placeholder="0">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-slow">Insulina lenta / basal (U)</label>
+            <input type="number" id="f-slow" min="0" max="200" step="any" inputmode="decimal" placeholder="0">
+          </div>
+
+          <div class="field" style="margin-bottom:0">
+            <label for="f-note">Observação (opcional)</label>
+            <input type="text" id="f-note" maxlength="140" placeholder="Ex.: troquei agulha, treino intenso...">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-danger" id="modal-del" hidden>Excluir</button>
+          <button type="button" id="modal-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'minha_glicemia_v2';
+      const DRIVE_FILE_NAME = 'minha-glicemia.json';
+      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+      const DEFAULT_SETTINGS = {
+        targetMin: 70,
+        targetMax: 180,
+        hypoAlert: 80,
+        icr: 15,
+        isf: 45,
+        bolusTarget: 110,
+        basalRef: 16,
+        skin: 'dark',
+        palette: 'default',
+        chartPeriod: 'week',
+        googleClientId: ''
+      };
+
+      let state = {
+        settings: { ...DEFAULT_SETTINGS },
+        records: [],
+        updatedAt: 0
+      };
+
+      let ui = {
+        tab: 'inicio',
+        tirDays: 14,
+        chartPeriod: 'week',
+        chartOffset: 0,
+        search: '',
+        filter: 'all',
+        editingId: null,
+        bolus: { glucose: '', carbs: '', workout: 'none', post2h: false },
+        drive: {
+          token: null,
+          expiresAt: 0,
+          fileId: null,
+          syncing: false,
+          lastSync: ''
+        }
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const pad = (n) => String(n).padStart(2, '0');
+      const todayStr = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+      const nowTimeStr = () => {
+        const d = new Date();
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      const addDays = (dateStr, days) => {
+        const d = new Date(dateStr + 'T12:00:00');
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+      const fmtDateBR = (dateStr) => (dateStr || '').slice(0, 10).split('-').reverse().join('/');
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const num = (v) => (v === '' || v == null ? 0 : Number(v) || 0);
+      const fmtNum = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-BR');
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      /* Persistência Local */
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+              state.records = Array.isArray(parsed.records) ? parsed.records : [];
+              state.updatedAt = Number(parsed.updatedAt) || 0;
+            }
+          }
+        } catch (e) {
+          console.warn('Falha ao ler localStorage:', e);
+        }
+        ui.chartPeriod = state.settings.chartPeriod || 'week';
+        applyTheme();
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Falha ao salvar localStorage:', e);
+        }
+      }
+
+      function applyTheme() {
+        const skin = state.settings.skin === 'light' ? 'light' : 'dark';
+        const palette = state.settings.palette || 'default';
+        document.documentElement.dataset.skin = skin;
+        document.documentElement.dataset.palette = palette;
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.content = skin === 'light' ? '#f1f5f9' : '#0d0f14';
+        const deskSkin = $('#desk-skin-btn');
+        const mobSkin = $('#mob-skin-btn');
+        if (deskSkin) deskSkin.textContent = skin === 'light' ? '🌙 Tema escuro' : '☀️ Tema claro';
+        if (mobSkin) mobSkin.textContent = skin === 'light' ? '🌙' : '☀️';
+      }
+
+      function setSyncStatus(mode, text) {
+        const dot = $('#status-dot');
+        const st = $('#status-text');
+        const dl = $('#desk-sync-label');
+        const ml = $('#mob-sync-label');
+        if (dot) dot.className = 'dot ' + (mode || '');
+        if (st) st.textContent = text;
+        if (dl) dl.textContent = text;
+        if (ml) ml.textContent = text;
+      }
+
+      /* Classificação e Estatísticas */
+      function sortedRecords() {
+        return [...state.records].sort((a, b) => (b.date + 'T' + b.time).localeCompare(a.date + 'T' + a.time));
+      }
+
+      function classify(r) {
+        if (r.glucose < state.settings.targetMin) return { code: 'low', label: 'Baixa' };
+        if (r.glucose > state.settings.targetMax) return { code: 'high', label: 'Alta' };
+        return { code: 'ok', label: 'No alvo' };
+      }
+
+      function filterLastDays(list, days) {
+        const start = addDays(todayStr(), -(days - 1));
+        const end = todayStr();
+        return list.filter((r) => r.date >= start && r.date <= end);
+      }
+
+      function calcStats(list) {
+        if (!list.length) return { count: 0, avg: 0, gmi: 0, cv: 0, lowPct: 0, okPct: 0, highPct: 0 };
+        const count = list.length;
+        const mean = list.reduce((s, r) => s + r.glucose, 0) / count;
+        const gmi = 3.31 + 0.02392 * mean;
+        const variance = list.reduce((s, r) => s + Math.pow(r.glucose - mean, 2), 0) / count;
+        const sd = Math.sqrt(variance);
+        const cv = mean > 0 ? (sd / mean) * 100 : 0;
+        const low = list.filter((r) => r.glucose < state.settings.targetMin).length;
+        const high = list.filter((r) => r.glucose > state.settings.targetMax).length;
+        const ok = count - low - high;
+        return {
+          count,
+          avg: Math.round(mean),
+          gmi: fmtNum(gmi),
+          cv: Math.round(cv),
+          lowPct: Math.round((low / count) * 100),
+          okPct: Math.round((ok / count) * 100),
+          highPct: Math.round((high / count) * 100)
+        };
+      }
+
+      /* Deduplicação e Mesclagem de Registros */
+      function normalizeRecord(r) {
+        return {
+          id: String(r.id || 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          date: String(r.date || todayStr()).slice(0, 10),
+          time: String(r.time || '00:00').slice(0, 5),
+          glucose: Math.round(Number(r.glucose) || 0),
+          category: String(r.category || 'Outro'),
+          post2h: Boolean(r.post2h),
+          carbs: num(r.carbs),
+          rapid: num(r.rapid),
+          slow: num(r.slow),
+          workout: String(r.workout || 'Nenhum'),
+          note: String(r.note || '').slice(0, 140),
+          updatedAt: Number(r.updatedAt) || Date.now()
+        };
+      }
+
+      function mergeRecords(localList, remoteList) {
+        const map = new Map();
+        const keyOf = (r) => r.id || `${r.date}_${r.time}_${r.glucose}`;
+        for (const r of localList) {
+          const nr = normalizeRecord(r);
+          if (nr.glucose >= 15) map.set(keyOf(nr), nr);
+        }
+        for (const r of remoteList) {
+          const nr = normalizeRecord(r);
+          if (nr.glucose < 15) continue;
+          const k = keyOf(nr);
+          const existing = map.get(k);
+          if (!existing || (nr.updatedAt || 0) >= (existing.updatedAt || 0)) {
+            map.set(k, nr);
+          }
+        }
+        return Array.from(map.values());
+      }
+
+      /* Google Drive API (drive.file) */
+      function hasValidDriveToken() {
+        return Boolean(ui.drive.token && Date.now() < ui.drive.expiresAt - 15000);
+      }
+
+      function updateDriveButtons() {
+        const connected = hasValidDriveToken();
+        const deskBtn = $('#desk-drive-btn');
+        const mobBtn = $('#mob-drive-btn');
+        if (deskBtn) {
+          deskBtn.textContent = ui.drive.syncing
+            ? '⏳ Sincronizando...'
+            : connected
+              ? '🔄 Sincronizar Drive'
+              : '☁️ Conectar Google Drive';
+          deskBtn.disabled = ui.drive.syncing;
+        }
+        if (mobBtn) {
+          mobBtn.textContent = ui.drive.syncing ? '⏳' : connected ? '🔄' : '☁️';
+          mobBtn.disabled = ui.drive.syncing;
+        }
+      }
+
+      function connectGoogleDrive(interactive = true) {
+        const clientId = (state.settings.googleClientId || '').trim();
+        if (!clientId) {
+          ui.tab = 'ajustes';
+          render();
+          toast('Cole seu Google Client ID na aba Ajustes primeiro.');
+          return;
+        }
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          toast('Biblioteca do Google ainda carregando. Tente novamente em instantes.');
+          return;
+        }
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: async (resp) => {
+            if (resp.error) {
+              setSyncStatus('err', 'Falha na autenticação Google');
+              toast('Não foi possível conectar ao Google Drive.');
+              return;
+            }
+            ui.drive.token = resp.access_token;
+            ui.drive.expiresAt = Date.now() + (Number(resp.expires_in) || 3500) * 1000;
+            updateDriveButtons();
+            await syncWithDrive(true);
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: interactive ? '' : 'none' });
+      }
+
+      async function driveFetch(url, options = {}) {
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            Authorization: 'Bearer ' + ui.drive.token,
+            ...(options.headers || {})
+          }
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+        return res;
+      }
+
+      async function findDriveFileId() {
+        if (ui.drive.fileId) return ui.drive.fileId;
+        const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`);
+        const data = await res.json();
+        if (data.files && data.files.length > 0) {
+          ui.drive.fileId = data.files[0].id;
+          return ui.drive.fileId;
+        }
+        return null;
+      }
+
+      async function syncWithDrive(pullFirst = true) {
+        if (!hasValidDriveToken()) {
+          connectGoogleDrive(true);
+          return;
+        }
+        if (ui.drive.syncing) return;
+        ui.drive.syncing = true;
+        updateDriveButtons();
+        setSyncStatus('warn', 'Sincronizando Drive...');
+
+        try {
+          let fileId = await findDriveFileId();
+
+          if (fileId && pullFirst) {
+            const dlRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+            const remoteData = await dlRes.json();
+            if (remoteData && Array.isArray(remoteData.records)) {
+              state.records = mergeRecords(state.records, remoteData.records);
+              if (remoteData.settings && (Number(remoteData.updatedAt) || 0) > state.updatedAt) {
+                const keptClientId = state.settings.googleClientId;
+                state.settings = { ...DEFAULT_SETTINGS, ...remoteData.settings, googleClientId: keptClientId };
+                applyTheme();
+              }
+            }
+          }
+
+          state.updatedAt = Date.now();
+          saveLocal();
+
+          const payload = JSON.stringify({
+            app: 'Minha Glicemia',
+            version: '2.0',
+            exportedAt: new Date().toISOString(),
+            updatedAt: state.updatedAt,
+            settings: { ...state.settings, googleClientId: '' },
+            records: state.records
+          }, null, 2);
+
+          const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+          const boundary = '-------314159265358979323846';
+          const multipartBody =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+
+          if (fileId) {
+            await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': `multipart/related; boundary="${boundary}"` },
+              body: multipartBody
+            });
+          } else {
+            const createRes = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+              method: 'POST',
+              headers: { 'Content-Type': `multipart/related; boundary="${boundary}"` },
+              body: multipartBody
+            });
+            const created = await createRes.json();
+            ui.drive.fileId = created.id;
+          }
+
+          ui.drive.lastSync = nowTimeStr();
+          setSyncStatus('ok', `Drive sincronizado (${ui.drive.lastSync})`);
+          toast('Sincronizado com o Google Drive!');
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('err', 'Erro ao sincronizar Drive');
+          toast('Erro ao sincronizar com o Google Drive.');
+        } finally {
+          ui.drive.syncing = false;
+          updateDriveButtons();
+          render();
+        }
+      }
+
+      async function persistChange(toastMessage) {
+        state.updatedAt = Date.now();
+        saveLocal();
+        render();
+        if (toastMessage) toast(toastMessage);
+        if (hasValidDriveToken()) {
+          await syncWithDrive(false);
+        } else {
+          setSyncStatus('ok', 'Salvo neste dispositivo');
+        }
+      }
+
+      /* Renderização das Abas */
+      function renderHome() {
+        const list = sortedRecords();
+        const latest = list[0];
+        const tirList = filterLastDays(list, ui.tirDays);
+        const stats = calcStats(tirList);
+        const todayList = list.filter((r) => r.date === todayStr());
+        const todayAvg = todayList.length ? Math.round(todayList.reduce((s, r) => s + r.glucose, 0) / todayList.length) : null;
+        const todayCarbs = todayList.reduce((s, r) => s + num(r.carbs), 0);
+        const todayRapid = todayList.reduce((s, r) => s + num(r.rapid), 0);
+        const todaySlow = todayList.reduce((s, r) => s + num(r.slow), 0);
+
+        let alertHtml = '';
+        if (latest && latest.glucose < state.settings.hypoAlert) {
+          alertHtml = `
+            <div class="alert-hypo">
+              <b>⚠️ Alerta de glicemia baixa (${latest.glucose} mg/dL)</b>
+              Considere ingerir 15 g de carboidrato de absorção rápida (ex.: suco ou glicose) e medir novamente em 15 minutos conforme orientação médica.
+            </div>`;
+        }
+
+        const heroCls = latest ? classify(latest) : null;
+
+        return `
+          ${alertHtml}
+          <div class="grid-2">
+            <div>
+              <div class="card hero ${heroCls ? heroCls.code : ''}">
+                <div class="sub">Última medição</div>
+                <div class="hero-val">${latest ? latest.glucose : '--'} <span style="font-size:16px;font-weight:500;color:var(--mut)">mg/dL</span></div>
+                ${latest
+                  ? `<span class="pill ${heroCls.code}">${heroCls.label}</span>
+                     <span class="sub" style="margin-left:8px">${fmtDateBR(latest.date)} às ${esc(latest.time)} · ${esc(latest.category)}${latest.post2h ? ' (2h)' : ''}</span>`
+                  : `<div class="sub">Toque em <b>+ Novo registro</b> para começar.</div>`
+                }
+              </div>
+
+              <div class="card">
+                <div class="card-title">
+                  <span>Tempo no Alvo (${state.settings.targetMin}–${state.settings.targetMax} mg/dL)</span>
+                  <div class="seg-group">
+                    ${[7, 14, 30].map((d) => `<button type="button" data-tir="${d}" aria-pressed="${ui.tirDays === d}">${d}d</button>`).join('')}
+                  </div>
+                </div>
+                <div class="tir-bar">
+                  <div class="tir-seg" style="width:${stats.lowPct}%;background:var(--low)"></div>
+                  <div class="tir-seg" style="width:${stats.okPct}%;background:var(--ok)"></div>
+                  <div class="tir-seg" style="width:${stats.highPct}%;background:var(--high)"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">
+                  <span style="color:var(--low)">Baixa: ${stats.lowPct}%</span>
+                  <span style="color:var(--ok)">No alvo: ${stats.okPct}%</span>
+                  <span style="color:var(--high)">Alta: ${stats.highPct}%</span>
+                </div>
+
+                <div class="grid-4" style="margin-top:14px">
+                  <div class="stat-box"><span>Média (${ui.tirDays}d)</span><b>${stats.count ? stats.avg : '--'}</b></div>
+                  <div class="stat-box"><span>GMI est.</span><b>${stats.count ? stats.gmi + '%' : '--'}</b></div>
+                  <div class="stat-box"><span>CV %</span><b>${stats.count ? stats.cv + '%' : '--'}</b></div>
+                  <div class="stat-box"><span>Leituras</span><b>${stats.count}</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-title"><span>Resumo de Hoje (${fmtDateBR(todayStr())})</span></div>
+                <div class="grid-4">
+                  <div class="stat-box"><span>Medições</span><b>${todayList.length}</b></div>
+                  <div class="stat-box"><span>Média hoje</span><b>${todayAvg ?? '--'}</b></div>
+                  <div class="stat-box"><span>Carboidratos</span><b>${fmtNum(todayCarbs)} g</b></div>
+                  <div class="stat-box"><span>Insulina R / L</span><b>${fmtNum(todayRapid)} / ${fmtNum(todaySlow)}</b></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">
+                  <span>Últimos registros</span>
+                  ${list.length > 5 ? `<button type="button" class="btn-sm" data-nav="registros">Ver todos (${list.length})</button>` : ''}
+                </div>
+                ${list.length
+                  ? list.slice(0, 5).map(renderRecordItem).join('')
+                  : `<div class="sub" style="text-align:center;padding:18px 0">Nenhum registro salvo ainda.</div>`
+                }
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderRecordItem(r) {
+        const cls = classify(r);
+        const meta = [
+          r.category,
+          r.post2h ? '2h após' : '',
+          r.carbs ? fmtNum(r.carbs) + 'g carb' : '',
+          r.rapid ? 'R: ' + fmtNum(r.rapid) + 'U' : '',
+          r.slow ? 'L: ' + fmtNum(r.slow) + 'U' : '',
+          r.workout && r.workout !== 'Nenhum' ? '🏋️ ' + r.workout : '',
+          r.note ? r.note : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <button type="button" class="rec-item" data-edit="${esc(r.id)}">
+            <span class="rec-badge ${cls.code}">${r.glucose}</span>
+            <span class="rec-info">
+              <strong>${fmtDateBR(r.date)} às ${esc(r.time)}</strong>
+              <small>${esc(meta)}</small>
+            </span>
+            <span class="pill ${cls.code}">${cls.label}</span>
+          </button>`;
+      }
+
+      function renderCharts() {
+        const list = sortedRecords();
+        const periodDays = { day: 1, week: 7, month: 30, q90: 90 }[ui.chartPeriod] || 7;
+        const end = addDays(todayStr(), ui.chartOffset * periodDays);
+        const start = addDays(end, -(periodDays - 1));
+        const filtered = list.filter((r) => r.date >= start && r.date <= end).reverse();
+        const stats = calcStats(filtered);
+
+        const W = 680, H = 260, padL = 38, padR = 14, padT = 18, padB = 34;
+        const maxY = Math.max(260, Math.ceil(Math.max(0, ...filtered.map((r) => r.glucose)) / 50) * 50);
+        const yPos = (v) => padT + (H - padT - padB) * (1 - v / maxY);
+
+        let svg = `<rect x="${padL}" y="${yPos(state.settings.targetMax)}" width="${W - padL - padR}" height="${Math.max(2, yPos(state.settings.targetMin) - yPos(state.settings.targetMax))}" fill="rgba(52,211,153,0.14)"/>`;
+
+        for (let v = 0; v <= maxY; v += 50) {
+          const y = yPos(v);
+          svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="var(--grid)"/>`;
+          svg += `<text x="${padL - 6}" y="${y + 4}" font-size="10" fill="var(--mut)" text-anchor="end">${v}</text>`;
+        }
+
+        const pts = filtered.map((r, idx) => {
+          const x = filtered.length === 1
+            ? (padL + W - padR) / 2
+            : padL + ((W - padL - padR) * idx) / (filtered.length - 1);
+          const cls = classify(r);
+          const color = cls.code === 'low' ? 'var(--low)' : cls.code === 'high' ? 'var(--high)' : 'var(--ok)';
+          return { x, y: yPos(r.glucose), color, label: `${fmtDateBR(r.date)} ${r.time}: ${r.glucose} mg/dL (${r.category})` };
+        });
+
+        if (pts.length > 1) {
+          svg += `<polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p) => `${p.x},${p.y}`).join(' ')}"/>`;
+        }
+        pts.forEach((p) => {
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.color}"/>`;
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent" data-chart-tip="${esc(p.label)}"><title>${esc(p.label)}</title></circle>`;
+        });
+
+        if (!pts.length) {
+          svg += `<text x="${W / 2}" y="${H / 2}" font-size="13" fill="var(--mut)" text-anchor="middle">Sem leituras neste período</text>`;
+        }
+
+        const slots = [
+          { name: 'Madrugada (00h–06h)', filter: (h) => h < 6 },
+          { name: 'Manhã (06h–12h)', filter: (h) => h >= 6 && h < 12 },
+          { name: 'Tarde (12h–18h)', filter: (h) => h >= 12 && h < 18 },
+          { name: 'Noite (18h–24h)', filter: (h) => h >= 18 }
+        ];
+
+        return `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">
+                <span>Evolução Glicêmica</span>
+                <div class="seg-group">
+                  ${[['day', 'Dia'], ['week', '7d'], ['month', '30d'], ['q90', '90d']].map(([k, l]) => `<button type="button" data-cperiod="${k}" aria-pressed="${ui.chartPeriod === k}">${l}</button>`).join('')}
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                <button type="button" class="btn-sm" data-cstep="-1">‹ Anterior</button>
+                <span class="sub" style="font-weight:600">${fmtDateBR(start)} a ${fmtDateBR(end)}</span>
+                <button type="button" class="btn-sm" data-cstep="1" ${ui.chartOffset >= 0 ? 'disabled' : ''}>Próximo ›</button>
+              </div>
+              <div class="chart-wrap">
+                <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de glicemia">${svg}</svg>
+              </div>
+              <div id="chart-tip" class="sub" style="text-align:center;margin-top:8px;min-height:18px">Toque em um ponto para detalhes</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>Perfil por Período do Dia</span></div>
+              <p class="sub" style="margin-top:0">Média e distribuição no intervalo selecionado (${stats.count} leituras).</p>
+              ${slots.map((slot) => {
+                const sub = filtered.filter((r) => slot.filter(Number(r.time.slice(0, 2))));
+                const st = calcStats(sub);
+                return `
+                  <div class="stat-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                      <strong>${slot.name}</strong>
+                      <span>${st.count} leitura(s) · No alvo: ${st.okPct}%</span>
+                    </div>
+                    <b style="font-size:18px">${st.count ? st.avg + ' mg/dL' : '--'}</b>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      function renderRecords() {
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>Histórico de Registros</span>
+              <button type="button" class="btn-sm" id="btn-export-csv">📄 Exportar CSV</button>
+            </div>
+            <div class="form-row" style="margin-bottom:12px">
+              <input type="search" id="rec-search" value="${esc(ui.search)}" placeholder="Buscar por data, categoria, nota...">
+              <div class="seg-group" style="width:100%;justify-content:space-between">
+                ${[['all', 'Todos'], ['low', 'Baixa'], ['ok', 'Alvo'], ['high', 'Alta'], ['p2h', '2h']].map(([k, l]) => `<button type="button" data-rfilter="${k}" aria-pressed="${ui.filter === k}" style="flex:1">${l}</button>`).join('')}
+              </div>
+            </div>
+            <div id="rec-list-box">${buildRecordsListHtml()}</div>
+          </div>`;
+      }
+
+      function buildRecordsListHtml() {
+        const q = ui.search.trim().toLowerCase();
+        const filtered = sortedRecords().filter((r) => {
+          const cls = classify(r).code;
+          if (ui.filter === 'low' && cls !== 'low') return false;
+          if (ui.filter === 'ok' && cls !== 'ok') return false;
+          if (ui.filter === 'high' && cls !== 'high') return false;
+          if (ui.filter === 'p2h' && !r.post2h) return false;
+          if (q) {
+            const hay = `${fmtDateBR(r.date)} ${r.time} ${r.category} ${r.workout} ${r.note}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        return filtered.length
+          ? filtered.map(renderRecordItem).join('')
+          : `<div class="sub" style="text-align:center;padding:24px 0">Nenhum registro encontrado com este filtro.</div>`;
+      }
+
+      function renderBolus() {
+        return `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>Calculadora de Insulina Rápida (Bolus)</span></div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="b-glucose">Glicemia atual (mg/dL)</label>
+                  <input type="number" id="b-glucose" value="${esc(ui.bolus.glucose)}" min="15" max="900" inputmode="numeric" placeholder="Ex.: 145">
+                </div>
+                <div class="field">
+                  <label for="b-carbs">Carboidratos da refeição (g)</label>
+                  <input type="number" id="b-carbs" value="${esc(ui.bolus.carbs)}" min="0" max="500" inputmode="decimal" placeholder="Ex.: 45">
+                </div>
+              </div>
+              <div class="field">
+                <label for="b-workout">Ajuste para treino</label>
+                <select id="b-workout">
+                  <option value="none" ${ui.bolus.workout === 'none' ? 'selected' : ''}>Sem treino próximo (100% da dose)</option>
+                  <option value="cardio" ${ui.bolus.workout === 'cardio' ? 'selected' : ''}>Pré-cardio / aeróbico (−25% na dose)</option>
+                  <option value="strength" ${ui.bolus.workout === 'strength' ? 'selected' : ''}>Pós-musculação / força (−15% na dose)</option>
+                </select>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="b-post2h" ${ui.bolus.post2h ? 'checked' : ''}>
+                <span>Estou medindo 2h após refeição (não somar correção)</span>
+              </label>
+            </div>
+
+            <div class="card" id="bolus-result-box">${buildBolusResultHtml()}</div>
+          </div>`;
+      }
+
+      function buildBolusResultHtml() {
+        const g = num(ui.bolus.glucose);
+        const c = num(ui.bolus.carbs);
+        const { icr, isf, bolusTarget, hypoAlert } = state.settings;
+
+        if (!g && !c) {
+          return `<div class="card-title"><span>Resultado</span></div><p class="sub">Informe a glicemia atual e/ou os carboidratos para calcular a sugestão de dose usando seus fatores (1U : ${icr}g · FS ${isf} · Alvo ${bolusTarget} mg/dL).</p>`;
+        }
+
+        if (g > 0 && g < hypoAlert) {
+          return `
+            <div class="alert-hypo" style="margin:0">
+              <b>⚠️ Glicemia abaixo do limite de hipoglicemia (${hypoAlert} mg/dL)</b>
+              Não aplique insulina de correção. Trate a hipoglicemia primeiro e reavalie em 15 minutos.
+            </div>`;
+        }
+
+        const carbUnits = icr > 0 && c > 0 ? c / icr : 0;
+        const rawCorr = !ui.bolus.post2h && isf > 0 && g > bolusTarget ? (g - bolusTarget) / isf : 0;
+        const mult = ui.bolus.workout === 'cardio' ? 0.75 : ui.bolus.workout === 'strength' ? 0.85 : 1;
+        const total = Math.max(0, (carbUnits + rawCorr) * mult);
+        const rounded = Math.round(total * 2) / 2;
+
+        return `
+          <div class="card-title"><span>Dose Sugerida</span></div>
+          <div class="hero-val" style="color:var(--primary)">${fmtNum(rounded)} <span style="font-size:16px;color:var(--mut)">U</span></div>
+          <div class="grid-4" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
+            <div class="stat-box"><span>Alimento</span><b>${fmtNum(carbUnits)} U</b></div>
+            <div class="stat-box"><span>Correção</span><b>${fmtNum(rawCorr)} U</b></div>
+            <div class="stat-box"><span>Fator treino</span><b>${Math.round(mult * 100)}%</b></div>
+          </div>
+          <button type="button" class="btn-primary" id="btn-apply-bolus" data-bg="${g}" data-bc="${c}" data-br="${rounded}" style="width:100%">Registrar com estes valores</button>
+          <p class="sub" style="margin-bottom:0">Ferramenta de apoio baseada nos parâmetros cadastrados em Ajustes. Sempre siga a prescrição do seu endocrinologista.</p>`;
+      }
+
+      function renderSettings() {
+        const s = state.settings;
+        const connected = hasValidDriveToken();
+
+        return `
+          <div class="grid-2">
+            <div>
+              <div class="card">
+                <div class="card-title"><span>☁️ Google Drive (Sincronização Direta)</span></div>
+                <p class="sub" style="margin-top:0">Salva e carrega automaticamente o mesmo arquivo <b>${DRIVE_FILE_NAME}</b> no seu Google Drive para usar no PC e no celular.</p>
+                <div class="field">
+                  <label for="s-clientid">OAuth Client ID (Google Cloud)</label>
+                  <input type="text" id="s-clientid" value="${esc(s.googleClientId)}" placeholder="123456789-xxxx.apps.googleusercontent.com">
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="btn-save-clientid">Salvar Client ID</button>
+                  <button type="button" class="btn-accent" id="btn-drive-sync">${connected ? '🔄 Sincronizar agora' : 'Conectar Google Drive'}</button>
+                </div>
+                <p class="sub" style="margin-bottom:0">Status: <b>${connected ? 'Conectado' + (ui.drive.lastSync ? ' · última sinc. às ' + ui.drive.lastSync : '') : 'Desconectado (salvando localmente)'}</b></p>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>💾 Backup Manual & Relatório</span></div>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="btn-dl-json">⬇️ Baixar JSON</button>
+                  <label class="file-btn">⬆️ Importar JSON<input type="file" id="inp-up-json" accept=".json,application/json"></label>
+                  <button type="button" id="btn-print-pdf">🖨️ Imprimir / PDF</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-title"><span>🎯 Metas e Fatores Clínicos</span></div>
+                <div class="form-row">
+                  <div class="field"><label for="s-tmin">Alvo mínimo (mg/dL)</label><input type="number" id="s-tmin" value="${s.targetMin}"></div>
+                  <div class="field"><label for="s-tmax">Alvo máximo (mg/dL)</label><input type="number" id="s-tmax" value="${s.targetMax}"></div>
+                </div>
+                <div class="form-row">
+                  <div class="field"><label for="s-hypo">Alerta hipo (mg/dL)</label><input type="number" id="s-hypo" value="${s.hypoAlert}"></div>
+                  <div class="field"><label for="s-btarget">Alvo correção (mg/dL)</label><input type="number" id="s-btarget" value="${s.bolusTarget}"></div>
+                </div>
+                <div class="form-row">
+                  <div class="field"><label for="s-icr">Relação Carb (g / 1U)</label><input type="number" id="s-icr" value="${s.icr}" step="any"></div>
+                  <div class="field"><label for="s-isf">Sensibilidade (mg/dL / 1U)</label><input type="number" id="s-isf" value="${s.isf}" step="any"></div>
+                </div>
+                <button type="button" class="btn-primary" id="btn-save-clinical" style="width:100%">Salvar parâmetros</button>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>🎨 Aparência</span></div>
+                <div class="btn-row">
+                  ${[['default', 'Azul & Roxo'], ['emerald', 'Esmeralda'], ['rose', 'Rosa'], ['amber', 'Âmbar'], ['nord', 'Nord']].map(([k, l]) => `<button type="button" data-palette="${k}" class="${s.palette === k ? 'btn-primary' : ''}">${l}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* Renderização Principal */
+      const TABS = [
+        ['inicio', 'Início', '🏠'],
+        ['graficos', 'Gráficos', '📈'],
+        ['registros', 'Registros', '📋'],
+        ['bolus', 'Bolus', '💉'],
+        ['ajustes', 'Ajustes', '⚙️']
+      ];
+
+      function render() {
+        $('#desk-nav').innerHTML = TABS.map(([id, label, icon]) =>
+          `<button type="button" class="nav-btn" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}><span>${icon}</span><span>${label}</span></button>`
+        ).join('');
+
+        $('#mob-nav').innerHTML = TABS.map(([id, label]) =>
+          `<button type="button" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${label}</button>`
+        ).join('');
+
+        const titleObj = TABS.find((t) => t[0] === ui.tab);
+        $('#page-title').textContent = titleObj ? titleObj[1] : 'Minha Glicemia';
+
+        const root = $('#view-root');
+        if (ui.tab === 'inicio') root.innerHTML = renderHome();
+        else if (ui.tab === 'graficos') root.innerHTML = renderCharts();
+        else if (ui.tab === 'registros') root.innerHTML = renderRecords();
+        else if (ui.tab === 'bolus') root.innerHTML = renderBolus();
+        else if (ui.tab === 'ajustes') root.innerHTML = renderSettings();
+
+        updateDriveButtons();
+      }
+
+      /* Modal Abrir / Fechar */
+      function openRecordModal(rec = null, prefill = null) {
+        ui.editingId = rec ? rec.id : null;
+        $('#modal-title').textContent = rec ? 'Editar registro' : 'Novo registro';
+        $('#f-date').value = rec ? rec.date : todayStr();
+        $('#f-time').value = rec ? rec.time : nowTimeStr();
+        $('#f-glucose').value = rec ? rec.glucose : (prefill?.glucose || '');
+        $('#f-cat').value = rec ? rec.category : 'Pré-refeição';
+        $('#f-workout').value = rec ? (rec.workout || 'Nenhum') : 'Nenhum';
+        $('#f-post2h').checked = rec ? Boolean(rec.post2h) : false;
+        $('#f-carbs').value = rec && rec.carbs ? rec.carbs : (prefill?.carbs || '');
+        $('#f-rapid').value = rec && rec.rapid ? rec.rapid : (prefill?.rapid || '');
+        $('#f-slow').value = rec && rec.slow ? rec.slow : '';
+        $('#f-note').value = rec ? (rec.note || '') : '';
+        $('#modal-del').hidden = !rec;
+        $('#rec-modal').classList.add('open');
+        setTimeout(() => $('#f-glucose').focus(), 40);
+      }
+
+      function closeRecordModal() {
+        $('#rec-modal').classList.remove('open');
+        ui.editingId = null;
+      }
+
+      /* Eventos Globais */
+      document.addEventListener('click', (e) => {
+        const tipEl = e.target.closest('[data-chart-tip]');
+        if (tipEl) {
+          const box = $('#chart-tip');
+          if (box) box.textContent = tipEl.dataset.chartTip;
+          return;
+        }
+
+        const btn = e.target.closest('button');
+        if (!btn) {
+          if (e.target.id === 'rec-modal') closeRecordModal();
+          return;
+        }
+
+        if (btn.dataset.nav) {
+          ui.tab = btn.dataset.nav;
+          render();
+          window.scrollTo(0, 0);
+        } else if (btn.dataset.tir) {
+          ui.tirDays = Number(btn.dataset.tir);
+          render();
+        } else if (btn.dataset.cperiod) {
+          ui.chartPeriod = btn.dataset.cperiod;
+          ui.chartOffset = 0;
+          state.settings.chartPeriod = ui.chartPeriod;
+          saveLocal();
+          render();
+        } else if (btn.dataset.cstep) {
+          ui.chartOffset = Math.min(0, ui.chartOffset + Number(btn.dataset.cstep));
+          render();
+        } else if (btn.dataset.rfilter) {
+          ui.filter = btn.dataset.rfilter;
+          render();
+        } else if (btn.dataset.edit) {
+          const found = state.records.find((r) => r.id === btn.dataset.edit);
+          if (found) openRecordModal(found);
+        } else if (btn.dataset.palette) {
+          state.settings.palette = btn.dataset.palette;
+          applyTheme();
+          persistChange('Paleta atualizada.');
+        } else if (btn.id === 'desk-add-btn' || btn.id === 'mob-add-btn') {
+          openRecordModal();
+        } else if (btn.id === 'modal-close' || btn.id === 'modal-cancel') {
+          closeRecordModal();
+        } else if (btn.id === 'modal-del') {
+          if (!ui.editingId) return;
+          if (!confirm('Deseja realmente excluir este registro?')) return;
+          state.records = state.records.filter((r) => r.id !== ui.editingId);
+          closeRecordModal();
+          persistChange('Registro excluído.');
+        } else if (btn.id === 'desk-skin-btn' || btn.id === 'mob-skin-btn') {
+          state.settings.skin = state.settings.skin === 'light' ? 'dark' : 'light';
+          applyTheme();
+          saveLocal();
+        } else if (btn.id === 'desk-drive-btn' || btn.id === 'mob-drive-btn' || btn.id === 'btn-drive-sync') {
+          if (hasValidDriveToken()) syncWithDrive(true);
+          else connectGoogleDrive(true);
+        } else if (btn.id === 'btn-save-clientid') {
+          state.settings.googleClientId = ($('#s-clientid')?.value || '').trim();
+          saveLocal();
+          toast('Client ID salvo! Clique em Conectar Google Drive.');
+          render();
+        } else if (btn.id === 'btn-save-clinical') {
+          state.settings.targetMin = Math.max(40, num($('#s-tmin')?.value) || 70);
+          state.settings.targetMax = Math.max(state.settings.targetMin + 10, num($('#s-tmax')?.value) || 180);
+          state.settings.hypoAlert = Math.max(40, num($('#s-hypo')?.value) || 80);
+          state.settings.bolusTarget = Math.max(60, num($('#s-btarget')?.value) || 110);
+          state.settings.icr = Math.max(1, num($('#s-icr')?.value) || 15);
+          state.settings.isf = Math.max(5, num($('#s-isf')?.value) || 45);
+          persistChange('Parâmetros clínicos salvos.');
+        } else if (btn.id === 'btn-apply-bolus') {
+          openRecordModal(null, {
+            glucose: btn.dataset.bg,
+            carbs: btn.dataset.bc,
+            rapid: btn.dataset.br
+          });
+        } else if (btn.id === 'btn-dl-json') {
+          const data = JSON.stringify({
+            app: 'Minha Glicemia',
+            version: '2.0',
+            exportedAt: new Date().toISOString(),
+            settings: { ...state.settings, googleClientId: '' },
+            records: sortedRecords()
+          }, null, 2);
+          const blob = new Blob([data], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `minha-glicemia-backup-${todayStr()}.json`;
+          a.click();
+          toast('Backup JSON baixado!');
+        } else if (btn.id === 'btn-export-csv') {
+          const rows = [['Data', 'Hora', 'Glicemia (mg/dL)', 'Categoria', 'Pós 2h', 'Carboidratos (g)', 'Rápida (U)', 'Lenta (U)', 'Treino', 'Observação']];
+          sortedRecords().forEach((r) => {
+            rows.push([r.date, r.time, r.glucose, r.category, r.post2h ? 'Sim' : 'Não', r.carbs, r.rapid, r.slow, r.workout || 'Nenhum', `"${(r.note || '').replace(/"/g, '""')}"`]);
+          });
+          const csv = '\uFEFF' + rows.map((row) => row.join(';')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `minha-glicemia-${todayStr()}.csv`;
+          a.click();
+          toast('CSV exportado!');
+        } else if (btn.id === 'btn-print-pdf') {
+          window.print();
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el.id === 'rec-search') {
+          ui.search = el.value;
+          const box = $('#rec-list-box');
+          if (box) box.innerHTML = buildRecordsListHtml();
+        } else if (el.id === 'b-glucose' || el.id === 'b-carbs') {
+          if (el.id === 'b-glucose') ui.bolus.glucose = el.value;
+          if (el.id === 'b-carbs') ui.bolus.carbs = el.value;
+          const box = $('#bolus-result-box');
+          if (box) box.innerHTML = buildBolusResultHtml();
+        }
+      });
+
+      document.addEventListener('change', async (e) => {
+        const el = e.target;
+        if (el.id === 'b-workout' || el.id === 'b-post2h') {
+          if (el.id === 'b-workout') ui.bolus.workout = el.value;
+          if (el.id === 'b-post2h') ui.bolus.post2h = el.checked;
+          const box = $('#bolus-result-box');
+          if (box) box.innerHTML = buildBolusResultHtml();
+        } else if (el.id === 'inp-up-json' && el.files && el.files[0]) {
+          try {
+            const text = await el.files[0].text();
+            const parsed = JSON.parse(text);
+            if (!parsed || !Array.isArray(parsed.records)) throw new Error('Formato inválido');
+            state.records = mergeRecords(state.records, parsed.records);
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              const keptClientId = state.settings.googleClientId;
+              state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings, googleClientId: keptClientId };
+              applyTheme();
+            }
+            await persistChange(`${parsed.records.length} registro(s) importado(s)!`);
+          } catch (err) {
+            toast('Arquivo JSON inválido.');
+          }
+          el.value = '';
+        }
+      });
+
+      $('#rec-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const glucose = Math.round(Number($('#f-glucose').value));
+        if (!glucose || glucose < 15 || glucose > 900) {
+          toast('Informe uma glicemia válida entre 15 e 900 mg/dL.');
+          return;
+        }
+        const entry = normalizeRecord({
+          id: ui.editingId || undefined,
+          date: $('#f-date').value || todayStr(),
+          time: $('#f-time').value || nowTimeStr(),
+          glucose,
+          category: $('#f-cat').value,
+          post2h: $('#f-post2h').checked,
+          carbs: num($('#f-carbs').value),
+          rapid: num($('#f-rapid').value),
+          slow: num($('#f-slow').value),
+          workout: $('#f-workout').value,
+          note: $('#f-note').value.trim(),
+          updatedAt: Date.now()
+        });
+
+        if (ui.editingId) {
+          state.records = state.records.map((r) => (r.id === ui.editingId ? entry : r));
+        } else {
+          state.records.push(entry);
+        }
+
+        closeRecordModal();
+        await persistChange('Registro salvo!');
+      });
+
+      /* Inicialização */
+      loadLocal();
+      setSyncStatus('ok', state.settings.googleClientId ? 'Pronto · Conecte ao Drive' : 'Salvo localmente');
+      render();
+    })();
+  </script>
+</body>
+</html>
