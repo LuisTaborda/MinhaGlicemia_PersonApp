@@ -931,10 +931,10 @@
       }
 
       function calcStats(list) {
-        if (!list.length) return { count: 0, avg: 0, gmi: 0, cv: 0, lowPct: 0, okPct: 0, highPct: 0 };
+        if (!list.length) return { count: 0, avg: 0, hba1c: 0, cv: 0, lowPct: 0, okPct: 0, highPct: 0 };
         const count = list.length;
         const mean = list.reduce((s, r) => s + r.glucose, 0) / count;
-        const gmi = 3.31 + 0.02392 * mean;
+        const hba1c = 3.31 + 0.02392 * mean;
         const variance = list.reduce((s, r) => s + Math.pow(r.glucose - mean, 2), 0) / count;
         const sd = Math.sqrt(variance);
         const cv = mean > 0 ? (sd / mean) * 100 : 0;
@@ -944,7 +944,7 @@
         return {
           count,
           avg: Math.round(mean),
-          gmi: fmtNum(gmi),
+          hba1c: fmtNum(hba1c),
           cv: Math.round(cv),
           lowPct: Math.round((low / count) * 100),
           okPct: Math.round((ok / count) * 100),
@@ -1212,8 +1212,8 @@
 
                 <div class="grid-4" style="margin-top:14px">
                   <div class="stat-box"><span>Média (${ui.tirDays}d)</span><b>${stats.count ? stats.avg : '--'}</b></div>
-                  <div class="stat-box"><span>GMI est.</span><b>${stats.count ? stats.gmi + '%' : '--'}</b></div>
-                  <div class="stat-box"><span>CV %</span><b>${stats.count ? stats.cv + '%' : '--'}</b></div>
+                  <div class="stat-box"><span>HbA1c estimada</span><b>${stats.count ? stats.hba1c + '%' : '--'}</b></div>
+                  <div class="stat-box"><span title="Quanto os valores de glicose variaram no período">Oscilação da glicose</span><b>${stats.count ? stats.cv + '%' : '--'}</b></div>
                   <div class="stat-box"><span>Leituras</span><b>${stats.count}</b></div>
                 </div>
               </div>
@@ -1331,6 +1331,10 @@
               </div>
               <div class="chart-wrap">
                 <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de glicemia">${svg}</svg>
+              </div>
+              <div class="stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+                <span>HbA1c estimada no período</span>
+                <b>${stats.count ? stats.hba1c + '%' : '--'}</b>
               </div>
               <div id="chart-tip" class="sub" style="text-align:center;margin-top:8px;min-height:18px">Toque em um ponto para detalhes</div>
             </div>
@@ -1748,7 +1752,9 @@
           state.records.push(entry);
         }
 
+        const returnHome = ui.tab === 'bolus' && !ui.editingId;
         closeRecordModal();
+        if (returnHome) ui.tab = 'inicio';
         await persistChange('Registro salvo!');
       });
 
