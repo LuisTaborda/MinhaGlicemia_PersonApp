@@ -30,6 +30,7 @@
       --ok-bg: rgba(52, 211, 153, 0.14);
       --high: #fbbf24;
       --high-bg: rgba(251, 191, 36, 0.14);
+      --note-border: rgba(148, 156, 176, 0.35);
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       --radius: 20px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
@@ -51,6 +52,7 @@
       --ok-bg: rgba(5, 150, 105, 0.11);
       --high: #d97706;
       --high-bg: rgba(217, 119, 6, 0.12);
+      --note-border: rgba(71, 85, 105, 0.25);
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
     }
 
@@ -58,6 +60,29 @@
     :root[data-palette="rose"] { --primary: #f43f5e; --accent: #9333ea; }
     :root[data-palette="amber"] { --primary: #f59e0b; --accent: #ea580c; }
     :root[data-palette="nord"] { --primary: #38bdf8; --accent: #6366f1; }
+    :root[data-skin="dark"][data-palette="dark-red"] {
+      color-scheme: dark;
+      --bg: #050505;
+      --surface: #111111;
+      --surface-2: #1b1b1b;
+      --surface-3: #292929;
+      --fg: #f5f5f5;
+      --mut: #a3a3a3;
+      --border: rgba(255, 255, 255, 0.1);
+      --grid: rgba(255, 255, 255, 0.08);
+      --primary: #dc2626;
+      --on-primary: #ffffff;
+      --accent: #991b1b;
+      --on-accent: #ffffff;
+      --low: #fb7185;
+      --low-bg: rgba(251, 113, 133, 0.16);
+      --note-border: rgba(248, 113, 113, 0.35);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    :root[data-skin="light"][data-palette="dark-red"] {
+      --primary: #b91c1c;
+      --accent: #7f1d1d;
+    }
 
     * {
       box-sizing: border-box;
@@ -99,6 +124,14 @@
       border-color: var(--primary);
     }
 
+    input[type="range"] {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
     button {
       font-family: var(--font);
       font-size: 13px;
@@ -124,6 +157,18 @@
     .btn-danger { background: var(--low-bg); color: var(--low); }
     .btn-sm { padding: 7px 12px; font-size: 12px; }
     .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 17px; flex: none; }
+    .icon {
+      width: 1.15em;
+      height: 1.15em;
+      display: inline-block;
+      flex: none;
+      vertical-align: middle;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
     /* Layout Shell Responsivo */
     .layout {
@@ -239,11 +284,15 @@
       min-width: 62px;
       padding: 8px 6px;
       font-size: 11.5px;
+      flex-direction: column;
+      gap: 3px;
       border-radius: 10px;
       background: transparent;
       color: var(--mut);
       white-space: nowrap;
     }
+
+    .mobile-tab-icon { display: flex; align-items: center; }
 
     .mobile-tabs button[aria-current="page"] {
       background: var(--primary);
@@ -389,6 +438,67 @@
     }
 
     .alert-hypo b { color: var(--low); display: block; margin-bottom: 4px; }
+
+    .alert-note {
+      background: var(--surface-2);
+      border: 1px solid var(--note-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .alert-note b { display: block; margin-bottom: 4px; }
+
+    .bolus-dose {
+      background: linear-gradient(135deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin: 8px 0 14px;
+    }
+
+    .bolus-dose-label, .bolus-dose-caption {
+      display: block;
+      color: var(--mut);
+      font-size: 12px;
+    }
+
+    .bolus-dose-value {
+      display: block;
+      color: var(--primary);
+      font-size: clamp(40px, 12vw, 56px);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+    }
+
+    .bolus-dose-value small {
+      color: var(--mut);
+      font-size: 18px;
+    }
+
+    .bolus-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .factor-control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 112px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .app-version {
+      color: var(--mut);
+      font-size: 12px;
+      margin: 16px 0 4px;
+      text-align: center;
+    }
 
     /* Barra TIR */
     .tir-bar {
@@ -652,20 +762,20 @@
     <!-- Sidebar Desktop -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">🩸</div>
+        <div class="brand-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 6.7 6.5 11a6.5 6.5 0 1 1-13 0C5.5 9.7 12 3 12 3Z"/><path d="M9 16a3 3 0 0 0 3 2"/></svg></div>
         <div>
           <h1>Minha Glicemia</h1>
           <div class="sub" id="desk-sync-label">Armazenamento local</div>
         </div>
       </div>
 
-      <button type="button" class="btn-primary" id="desk-add-btn" style="width:100%;padding:12px">+ Novo registro</button>
+      <button type="button" class="btn-primary" id="desk-add-btn" style="width:100%;padding:12px"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Novo registro</button>
 
       <nav class="nav-list" id="desk-nav" aria-label="Menu principal"></nav>
 
       <div class="sidebar-foot">
-        <button type="button" id="desk-drive-btn" class="btn-accent" style="width:100%">☁️ Conectar Google Drive</button>
-        <button type="button" id="desk-skin-btn" style="width:100%">☀️ Tema claro</button>
+        <button type="button" id="desk-drive-btn" class="btn-accent" style="width:100%"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 16.2a4.5 4.5 0 0 0-.8-8.9A6.2 6.2 0 0 0 7.4 6a4.7 4.7 0 0 0 .1 9.4H20Z"/></svg> Conectar Google Drive</button>
+        <button type="button" id="desk-skin-btn" style="width:100%"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg> Tema claro</button>
       </div>
     </aside>
 
@@ -673,16 +783,16 @@
     <header class="mobile-top">
       <div class="mobile-bar">
         <div style="display:flex;align-items:center;gap:8px;min-width:0">
-          <div class="brand-icon" style="width:32px;height:32px;font-size:15px">🩸</div>
+          <div class="brand-icon" style="width:32px;height:32px"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 6.7 6.5 11a6.5 6.5 0 1 1-13 0C5.5 9.7 12 3 12 3Z"/><path d="M9 16a3 3 0 0 0 3 2"/></svg></div>
           <div style="min-width:0">
             <div style="font-weight:700;font-size:15px;line-height:1.1">Minha Glicemia</div>
             <div class="sub" id="mob-sync-label" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Salvo localmente</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex:none">
-          <button type="button" class="btn-icon" id="mob-drive-btn" title="Google Drive" aria-label="Sincronizar Google Drive">☁️</button>
-          <button type="button" class="btn-icon" id="mob-skin-btn" title="Alternar tema" aria-label="Alternar tema">☀️</button>
-          <button type="button" class="btn-primary btn-icon" id="mob-add-btn" title="Novo registro" aria-label="Novo registro">+</button>
+          <button type="button" class="btn-icon" id="mob-drive-btn" title="Google Drive" aria-label="Sincronizar Google Drive"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 16.2a4.5 4.5 0 0 0-.8-8.9A6.2 6.2 0 0 0 7.4 6a4.7 4.7 0 0 0 .1 9.4H20Z"/></svg></button>
+          <button type="button" class="btn-icon" id="mob-skin-btn" title="Alternar tema" aria-label="Alternar tema"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+          <button type="button" class="btn-primary btn-icon" id="mob-add-btn" title="Novo registro" aria-label="Novo registro"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
       </div>
       <nav class="mobile-tabs" id="mob-nav" aria-label="Abas"></nav>
@@ -707,7 +817,7 @@
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="modal-title">Novo registro</h3>
-        <button type="button" class="btn-icon" id="modal-close" aria-label="Fechar">✕</button>
+        <button type="button" class="btn-icon" id="modal-close" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <form id="rec-form" style="display:contents">
         <div class="modal-body">
@@ -794,6 +904,8 @@
       const STORAGE_KEY = 'minha_glicemia_v2';
       const DRIVE_FILE_NAME = 'minha-glicemia.json';
       const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const APP_VERSION = '1.3';
+      const CLINICAL_CONFIRMATION_TEXT = 'Confirmo que estes parâmetros foram definidos pela equipe médica.';
 
       const DEFAULT_SETTINGS = {
         targetMin: 70,
@@ -802,12 +914,23 @@
         icr: 15,
         isf: 45,
         bolusTarget: 110,
+        clinicalParametersConfirmed: false,
+        clinicalParametersConfirmationText: '',
         basalRef: 16,
         skin: 'dark',
         palette: 'default',
         chartPeriod: 'week',
         googleClientId: ''
       };
+
+      function mergeSettings(savedSettings, overrides = {}) {
+        const source = savedSettings && typeof savedSettings === 'object' ? savedSettings : {};
+        const settings = { ...DEFAULT_SETTINGS, ...source, ...overrides };
+        const confirmed = source.clinicalParametersConfirmed === true;
+        settings.clinicalParametersConfirmed = confirmed;
+        settings.clinicalParametersConfirmationText = confirmed ? CLINICAL_CONFIRMATION_TEXT : '';
+        return settings;
+      }
 
       let state = {
         settings: { ...DEFAULT_SETTINGS },
@@ -823,7 +946,8 @@
         search: '',
         filter: 'all',
         editingId: null,
-        bolus: { glucose: '', carbs: '', workout: 'none', post2h: false },
+        pendingBolusCalculation: null,
+        bolus: { glucose: '', carbs: '', effectFactor: '1', post2h: false },
         drive: {
           token: null,
           expiresAt: 0,
@@ -852,6 +976,27 @@
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const num = (v) => (v === '' || v == null ? 0 : Number(v) || 0);
       const fmtNum = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-BR');
+      const ICON_PATHS = {
+        alert: '<path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
+        chart: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/>',
+        cloud: '<path d="M20 16.2a4.5 4.5 0 0 0-.8-8.9A6.2 6.2 0 0 0 7.4 6a4.7 4.7 0 0 0 .1 9.4H20Z"/>',
+        close: '<path d="m18 6-12 12M6 6l12 12"/>',
+        download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/>',
+        home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/>',
+        list: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h5"/>',
+        moon: '<path d="M20.8 13.1A8.5 8.5 0 0 1 10.9 3.2 8.5 8.5 0 1 0 20.8 13Z"/>',
+        palette: '<path d="M12 3a9 9 0 0 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><path d="M7.5 10h.01M10 7.5h.01M14 7.5h.01M17 10h.01"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        printer: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6zM18 12h.01"/>',
+        refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/>',
+        settings: '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+        syringe: '<path d="m18 2 4 4M17 7l-9.5 9.5M14 4l6 6M4 17l3 3M2 22l2-2m4.5-3.5 3 3M8 16l-4 4m9-14 5 5"/>',
+        target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+        upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5m5-5v12"/>'
+      };
+      const icon = (name, size = 18) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
 
       let toastTimer = null;
       function toast(msg) {
@@ -869,7 +1014,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+              state.settings = mergeSettings(parsed.settings);
               state.records = Array.isArray(parsed.records) ? parsed.records : [];
               state.updatedAt = Number(parsed.updatedAt) || 0;
             }
@@ -895,11 +1040,11 @@
         document.documentElement.dataset.skin = skin;
         document.documentElement.dataset.palette = palette;
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.content = skin === 'light' ? '#f1f5f9' : '#0d0f14';
+        if (metaTheme) metaTheme.content = skin === 'light' ? '#f1f5f9' : palette === 'dark-red' ? '#050505' : '#0d0f14';
         const deskSkin = $('#desk-skin-btn');
         const mobSkin = $('#mob-skin-btn');
-        if (deskSkin) deskSkin.textContent = skin === 'light' ? '🌙 Tema escuro' : '☀️ Tema claro';
-        if (mobSkin) mobSkin.textContent = skin === 'light' ? '🌙' : '☀️';
+        if (deskSkin) deskSkin.innerHTML = `${icon(skin === 'light' ? 'moon' : 'sun')} ${skin === 'light' ? 'Tema escuro' : 'Tema claro'}`;
+        if (mobSkin) mobSkin.innerHTML = icon(skin === 'light' ? 'moon' : 'sun');
       }
 
       function setSyncStatus(mode, text) {
@@ -954,6 +1099,17 @@
 
       /* Deduplicação e Mesclagem de Registros */
       function normalizeRecord(r) {
+        const calculation = r.bolusCalculation && typeof r.bolusCalculation === 'object'
+          ? {
+              carbohydrateUnits: num(r.bolusCalculation.carbohydrateUnits),
+              correctionUnits: num(r.bolusCalculation.correctionUnits),
+              icr: num(r.bolusCalculation.icr),
+              isf: num(r.bolusCalculation.isf),
+              target: num(r.bolusCalculation.target),
+              effectFactor: r.bolusCalculation.effectFactor == null ? 1 : num(r.bolusCalculation.effectFactor),
+              estimate: num(r.bolusCalculation.estimate)
+            }
+          : null;
         return {
           id: String(r.id || 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           date: String(r.date || todayStr()).slice(0, 10),
@@ -965,6 +1121,7 @@
           rapid: num(r.rapid),
           slow: num(r.slow),
           workout: String(r.workout || 'Nenhum'),
+          bolusCalculation: calculation,
           note: String(r.note || '').slice(0, 140),
           updatedAt: Number(r.updatedAt) || Date.now()
         };
@@ -999,15 +1156,15 @@
         const deskBtn = $('#desk-drive-btn');
         const mobBtn = $('#mob-drive-btn');
         if (deskBtn) {
-          deskBtn.textContent = ui.drive.syncing
-            ? '⏳ Sincronizando...'
+          deskBtn.innerHTML = ui.drive.syncing
+            ? `${icon('refresh')} Sincronizando...`
             : connected
-              ? '🔄 Sincronizar Drive'
-              : '☁️ Conectar Google Drive';
+              ? `${icon('refresh')} Sincronizar Drive`
+              : `${icon('cloud')} Conectar Google Drive`;
           deskBtn.disabled = ui.drive.syncing;
         }
         if (mobBtn) {
-          mobBtn.textContent = ui.drive.syncing ? '⏳' : connected ? '🔄' : '☁️';
+          mobBtn.innerHTML = ui.drive.syncing ? icon('refresh') : connected ? icon('refresh') : icon('cloud');
           mobBtn.disabled = ui.drive.syncing;
         }
       }
@@ -1089,7 +1246,7 @@
               state.records = mergeRecords(state.records, remoteData.records);
               if (remoteData.settings && (Number(remoteData.updatedAt) || 0) > state.updatedAt) {
                 const keptClientId = state.settings.googleClientId;
-                state.settings = { ...DEFAULT_SETTINGS, ...remoteData.settings, googleClientId: keptClientId };
+                state.settings = mergeSettings(remoteData.settings, { googleClientId: keptClientId });
                 applyTheme();
               }
             }
@@ -1171,7 +1328,7 @@
         if (latest && latest.glucose < state.settings.hypoAlert) {
           alertHtml = `
             <div class="alert-hypo">
-              <b>⚠️ Alerta de glicemia baixa (${latest.glucose} mg/dL)</b>
+              <b>${icon('alert')} Alerta de glicemia baixa (${latest.glucose} mg/dL)</b>
               Considere ingerir 15 g de carboidrato de absorção rápida (ex.: suco ou glicose) e medir novamente em 15 minutos conforme orientação médica.
             </div>`;
         }
@@ -1252,7 +1409,8 @@
           r.carbs ? fmtNum(r.carbs) + 'g carb' : '',
           r.rapid ? 'R: ' + fmtNum(r.rapid) + 'U' : '',
           r.slow ? 'L: ' + fmtNum(r.slow) + 'U' : '',
-          r.workout && r.workout !== 'Nenhum' ? '🏋️ ' + r.workout : '',
+          r.workout && r.workout !== 'Nenhum' ? r.workout : '',
+          r.bolusCalculation ? `Cálculo: ${fmtNum(r.bolusCalculation.carbohydrateUnits)} + ${fmtNum(r.bolusCalculation.correctionUnits)} U · fator ×${fmtNum(r.bolusCalculation.effectFactor)} · I:C ${fmtNum(r.bolusCalculation.icr)} g/U · FS ${fmtNum(r.bolusCalculation.isf)} mg/dL/U · alvo ${fmtNum(r.bolusCalculation.target)}` : '',
           r.note ? r.note : ''
         ].filter(Boolean).join(' · ');
 
@@ -1363,7 +1521,7 @@
           <div class="card">
             <div class="card-title">
               <span>Histórico de Registros</span>
-              <button type="button" class="btn-sm" id="btn-export-csv">📄 Exportar CSV</button>
+              <button type="button" class="btn-sm" id="btn-export-csv">${icon('file')} Exportar CSV</button>
             </div>
             <div class="form-row" style="margin-bottom:12px">
               <input type="search" id="rec-search" value="${esc(ui.search)}" placeholder="Buscar por data, categoria, nota...">
@@ -1398,68 +1556,121 @@
         return `
           <div class="grid-2">
             <div class="card">
-              <div class="card-title"><span>Calculadora de Insulina Rápida (Bolus)</span></div>
+              <div class="card-title"><span>${icon('syringe')} Calculadora de bolus</span></div>
               <div class="form-row">
                 <div class="field">
                   <label for="b-glucose">Glicemia atual (mg/dL)</label>
                   <input type="number" id="b-glucose" value="${esc(ui.bolus.glucose)}" min="15" max="900" inputmode="numeric" placeholder="Ex.: 145">
                 </div>
                 <div class="field">
-                  <label for="b-carbs">Carboidratos da refeição (g)</label>
+                  <label for="b-carbs">Carboidratos da refeição (g, se houver)</label>
                   <input type="number" id="b-carbs" value="${esc(ui.bolus.carbs)}" min="0" max="500" inputmode="decimal" placeholder="Ex.: 45">
                 </div>
               </div>
               <div class="field">
-                <label for="b-workout">Ajuste para treino</label>
-                <select id="b-workout">
-                  <option value="none" ${ui.bolus.workout === 'none' ? 'selected' : ''}>Sem treino próximo (100% da dose)</option>
-                  <option value="cardio" ${ui.bolus.workout === 'cardio' ? 'selected' : ''}>Pré-cardio / aeróbico (−25% na dose)</option>
-                  <option value="strength" ${ui.bolus.workout === 'strength' ? 'selected' : ''}>Pós-musculação / força (−15% na dose)</option>
-                </select>
+                <label for="b-effect-factor">Fator de efeito da insulina</label>
+                <div class="factor-control">
+                  <input type="range" id="b-effect-range" min="0.1" max="2" step="0.1" value="${esc(ui.bolus.effectFactor)}" aria-label="Ajustar fator de efeito da insulina">
+                  <input type="number" id="b-effect-factor" min="0.1" max="2" step="0.1" value="${esc(ui.bolus.effectFactor)}" inputmode="decimal" lang="pt-BR" aria-describedby="b-effect-help">
+                </div>
+                <p class="sub" id="b-effect-help" style="margin:6px 0 0">1 = padrão · 1,5 = 50% a mais · 0,5 = metade. O fator multiplica o total calculado (alimento + correção) e volta a 1 ao reabrir o app.</p>
               </div>
               <label class="check-row">
                 <input type="checkbox" id="b-post2h" ${ui.bolus.post2h ? 'checked' : ''}>
-                <span>Estou medindo 2h após refeição (não somar correção)</span>
+                <span>Estou medindo 2h após refeição</span>
               </label>
             </div>
 
-            <div class="card" id="bolus-result-box">${buildBolusResultHtml()}</div>
+            <div class="card" id="bolus-result-box" role="status" aria-live="polite" aria-atomic="true">${buildBolusResultHtml()}</div>
           </div>`;
       }
 
       function buildBolusResultHtml() {
-        const g = num(ui.bolus.glucose);
-        const c = num(ui.bolus.carbs);
-        const { icr, isf, bolusTarget, hypoAlert } = state.settings;
+        const icr = Number(state.settings.icr);
+        const isf = Number(state.settings.isf);
+        const bolusTarget = Number(state.settings.bolusTarget);
+        const hypoAlert = Number(state.settings.hypoAlert);
+        const effectFactor = Number(String(ui.bolus.effectFactor).replace(',', '.'));
 
-        if (!g && !c) {
-          return `<div class="card-title"><span>Resultado</span></div><p class="sub">Informe a glicemia atual e/ou os carboidratos para calcular a sugestão de dose usando seus fatores (1U : ${icr}g · FS ${isf} · Alvo ${bolusTarget} mg/dL).</p>`;
+        if (!state.settings.clinicalParametersConfirmed) {
+          return `
+            <div class="alert-note">
+              <b>Parâmetros clínicos não confirmados</b>
+              Para exibir uma estimativa, confirme em Ajustes que os fatores foram definidos pela sua equipe de saúde.
+            </div>
+            <button type="button" class="btn-primary" data-nav="ajustes">Revisar fatores clínicos</button>`;
         }
 
-        if (g > 0 && g < hypoAlert) {
+        if (!Number.isFinite(icr) || icr < 1 || !Number.isFinite(isf) || isf < 5 ||
+            !Number.isFinite(bolusTarget) || bolusTarget < 60 || bolusTarget > 900 ||
+            !Number.isFinite(hypoAlert) || hypoAlert < 40 || hypoAlert > 900) {
           return `
-            <div class="alert-hypo" style="margin:0">
-              <b>⚠️ Glicemia abaixo do limite de hipoglicemia (${hypoAlert} mg/dL)</b>
-              Não aplique insulina de correção. Trate a hipoglicemia primeiro e reavalie em 15 minutos.
+            <div class="alert-hypo" role="alert" style="margin:0">
+              <b>Parâmetros clínicos inválidos</b>
+              Revise os fatores em Ajustes antes de calcular.
+            </div>`;
+        }
+
+        if (ui.bolus.glucose === '') {
+          return `<div class="card-title"><span>Estimativa</span></div><p class="sub">Informe a glicemia atual. Os carboidratos são opcionais para cenários de correção.</p>`;
+        }
+
+        if (!Number.isFinite(effectFactor) || effectFactor < 0.1 || effectFactor > 2 ||
+            Math.abs(effectFactor * 10 - Math.round(effectFactor * 10)) > 1e-8) {
+          return `
+            <div class="alert-hypo" role="alert" style="margin:0">
+              <b>Confira o fator de efeito</b>
+              Informe um valor entre 0,1 e 2,0 em passos de 0,1.
+            </div>`;
+        }
+
+        const g = Number(ui.bolus.glucose);
+        const c = ui.bolus.carbs === '' ? 0 : Number(ui.bolus.carbs);
+        if (!Number.isFinite(g) || g < 15 || g > 900 || !Number.isFinite(c) || c < 0 || c > 500) {
+          return `
+            <div class="alert-hypo" role="alert" style="margin:0">
+              <b>Confira os valores informados</b>
+              Use glicemia entre 15 e 900 mg/dL e carboidratos entre 0 e 500 g.
+            </div>`;
+        }
+
+        if (g < hypoAlert) {
+          return `
+            <div class="alert-hypo" role="alert" style="margin:0">
+              <b>${icon('alert')} Glicemia abaixo do limite de hipoglicemia (${hypoAlert} mg/dL)</b>
+              O cálculo de bolus foi suspenso. Siga o plano de ação definido pela sua equipe de saúde.
             </div>`;
         }
 
         const carbUnits = icr > 0 && c > 0 ? c / icr : 0;
-        const rawCorr = !ui.bolus.post2h && isf > 0 && g > bolusTarget ? (g - bolusTarget) / isf : 0;
-        const mult = ui.bolus.workout === 'cardio' ? 0.75 : ui.bolus.workout === 'strength' ? 0.85 : 1;
-        const total = Math.max(0, (carbUnits + rawCorr) * mult);
+        const rawCorr = isf > 0 && g > bolusTarget ? (g - bolusTarget) / isf : 0;
+        const total = Math.max(0, (carbUnits + rawCorr) * effectFactor);
         const rounded = Math.round(total * 2) / 2;
+        const contextWarnings = [];
+        if (ui.bolus.post2h) {
+          contextWarnings.push('Medição 2h após refeição: este contexto não desativa automaticamente a correção.');
+        }
 
         return `
-          <div class="card-title"><span>Dose Sugerida</span></div>
-          <div class="hero-val" style="color:var(--primary)">${fmtNum(rounded)} <span style="font-size:16px;color:var(--mut)">U</span></div>
-          <div class="grid-4" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
-            <div class="stat-box"><span>Alimento</span><b>${fmtNum(carbUnits)} U</b></div>
-            <div class="stat-box"><span>Correção</span><b>${fmtNum(rawCorr)} U</b></div>
-            <div class="stat-box"><span>Fator treino</span><b>${Math.round(mult * 100)}%</b></div>
+          <div class="card-title"><span>Estimativa matemática</span></div>
+          <div class="bolus-dose">
+            <span class="bolus-dose-label">Resultado calculado</span>
+            <strong class="bolus-dose-value">${fmtNum(rounded)} <small>U</small></strong>
+            <span class="bolus-dose-caption">Arredondado para incrementos de 0,5 U</span>
           </div>
-          <button type="button" class="btn-primary" id="btn-apply-bolus" data-bg="${g}" data-bc="${c}" data-br="${rounded}" style="width:100%">Registrar com estes valores</button>
-          <p class="sub" style="margin-bottom:0">Ferramenta de apoio baseada nos parâmetros cadastrados em Ajustes. Sempre siga a prescrição do seu endocrinologista.</p>`;
+          <div class="bolus-breakdown">
+            <div class="stat-box"><span>Alimento (base)</span><b>${fmtNum(carbUnits)} U</b></div>
+            <div class="stat-box"><span>Correção (base)</span><b>${fmtNum(rawCorr)} U</b></div>
+            <div class="stat-box"><span>Fator</span><b>×${fmtNum(effectFactor)}</b></div>
+          </div>
+          ${contextWarnings.length ? `<div class="alert-note"><b>Contexto importante</b>${contextWarnings.map((warning) => `<div>${warning}</div>`).join('')}</div>` : ''}
+          <div class="alert-note">
+            <b>Limitações</b>
+            Esta estimativa não considera tendência da glicemia ou absorção da refeição. Confirme com sua equipe se o incremento de 0,5 U corresponde ao seu dispositivo.
+          </div>
+          <p class="sub">Fatores usados: 1 U : ${fmtNum(icr)} g · sensibilidade ${fmtNum(isf)} mg/dL/U · alvo ${fmtNum(bolusTarget)} mg/dL.</p>
+          <button type="button" class="btn-primary" id="btn-apply-bolus" data-bg="${g}" data-bc="${c}" data-br="${rounded}" data-food="${carbUnits}" data-correction="${rawCorr}" data-icr="${icr}" data-isf="${isf}" data-target="${bolusTarget}" data-effect-factor="${effectFactor}" style="width:100%">Continuar para registrar</button>
+          <p class="sub" style="margin-bottom:0">Ferramenta de apoio; não substitui sua prescrição nem seu plano de tratamento.</p>`;
       }
 
       function renderSettings() {
@@ -1470,7 +1681,7 @@
           <div class="grid-2">
             <div>
               <div class="card">
-                <div class="card-title"><span>☁️ Google Drive (Sincronização Direta)</span></div>
+                <div class="card-title"><span>${icon('cloud')} Google Drive (Sincronização Direta)</span></div>
                 <p class="sub" style="margin-top:0">Salva e carrega automaticamente o mesmo arquivo <b>${DRIVE_FILE_NAME}</b> no seu Google Drive para usar no PC e no celular.</p>
                 <div class="field">
                   <label for="s-clientid">OAuth Client ID (Google Cloud)</label>
@@ -1478,65 +1689,74 @@
                 </div>
                 <div class="btn-row">
                   <button type="button" class="btn-primary" id="btn-save-clientid">Salvar Client ID</button>
-                  <button type="button" class="btn-accent" id="btn-drive-sync">${connected ? '🔄 Sincronizar agora' : 'Conectar Google Drive'}</button>
+                  <button type="button" class="btn-accent" id="btn-drive-sync">${connected ? `${icon('refresh')} Sincronizar agora` : `${icon('cloud')} Conectar Google Drive`}</button>
                 </div>
                 <p class="sub" style="margin-bottom:0">Status: <b>${connected ? 'Conectado' + (ui.drive.lastSync ? ' · última sinc. às ' + ui.drive.lastSync : '') : 'Desconectado (salvando localmente)'}</b></p>
               </div>
 
               <div class="card">
-                <div class="card-title"><span>💾 Backup Manual & Relatório</span></div>
+                <div class="card-title"><span>${icon('file')} Backup Manual & Relatório</span></div>
                 <div class="btn-row">
-                  <button type="button" class="btn-primary" id="btn-dl-json">⬇️ Baixar JSON</button>
-                  <label class="file-btn">⬆️ Importar JSON<input type="file" id="inp-up-json" accept=".json,application/json"></label>
-                  <button type="button" id="btn-print-pdf">🖨️ Imprimir / PDF</button>
+                  <button type="button" class="btn-primary" id="btn-dl-json">${icon('download')} Baixar JSON</button>
+                  <label class="file-btn">${icon('upload')} Importar JSON<input type="file" id="inp-up-json" accept=".json,application/json"></label>
+                  <button type="button" id="btn-print-pdf">${icon('printer')} Imprimir / PDF</button>
                 </div>
               </div>
             </div>
 
             <div>
               <div class="card">
-                <div class="card-title"><span>🎯 Metas e Fatores Clínicos</span></div>
-                <div class="form-row">
-                  <div class="field"><label for="s-tmin">Alvo mínimo (mg/dL)</label><input type="number" id="s-tmin" value="${s.targetMin}"></div>
-                  <div class="field"><label for="s-tmax">Alvo máximo (mg/dL)</label><input type="number" id="s-tmax" value="${s.targetMax}"></div>
+                <div class="card-title"><span>${icon('target')} Metas e Fatores Clínicos</span></div>
+                <div class="alert-note">
+                  <b>Use apenas parâmetros definidos pela sua equipe de saúde</b>
+                  Os valores iniciais são exemplos, não uma prescrição. A calculadora não valida se eles são adequados para você.
                 </div>
                 <div class="form-row">
-                  <div class="field"><label for="s-hypo">Alerta hipo (mg/dL)</label><input type="number" id="s-hypo" value="${s.hypoAlert}"></div>
-                  <div class="field"><label for="s-btarget">Alvo correção (mg/dL)</label><input type="number" id="s-btarget" value="${s.bolusTarget}"></div>
+                  <div class="field"><label for="s-tmin">Alvo mínimo (mg/dL)</label><input type="number" id="s-tmin" value="${s.targetMin}" min="40" max="890"></div>
+                  <div class="field"><label for="s-tmax">Alvo máximo (mg/dL)</label><input type="number" id="s-tmax" value="${s.targetMax}" min="50" max="900"></div>
+                </div>
+                <div class="form-row">
+                  <div class="field"><label for="s-hypo">Alerta hipo (mg/dL)</label><input type="number" id="s-hypo" value="${s.hypoAlert}" min="40" max="900"></div>
+                  <div class="field"><label for="s-btarget">Alvo correção (mg/dL)</label><input type="number" id="s-btarget" value="${s.bolusTarget}" min="60" max="900"></div>
                 </div>
                 <div class="form-row">
                   <div class="field"><label for="s-icr">Relação Carb (g / 1U)</label><input type="number" id="s-icr" value="${s.icr}" step="any"></div>
                   <div class="field"><label for="s-isf">Sensibilidade (mg/dL / 1U)</label><input type="number" id="s-isf" value="${s.isf}" step="any"></div>
                 </div>
+                <label class="check-row">
+                  <input type="checkbox" id="s-clinical-confirmed">
+                  <span>${CLINICAL_CONFIRMATION_TEXT}</span>
+                </label>
                 <button type="button" class="btn-primary" id="btn-save-clinical" style="width:100%">Salvar parâmetros</button>
               </div>
 
               <div class="card">
-                <div class="card-title"><span>🎨 Aparência</span></div>
+                <div class="card-title"><span>${icon('palette')} Aparência</span></div>
                 <div class="btn-row">
-                  ${[['default', 'Azul & Roxo'], ['emerald', 'Esmeralda'], ['rose', 'Rosa'], ['amber', 'Âmbar'], ['nord', 'Nord']].map(([k, l]) => `<button type="button" data-palette="${k}" class="${s.palette === k ? 'btn-primary' : ''}">${l}</button>`).join('')}
+                  ${[['default', 'Azul & Roxo'], ['emerald', 'Esmeralda'], ['rose', 'Rosa'], ['amber', 'Âmbar'], ['nord', 'Nord'], ['dark-red', 'Preto & vermelho']].map(([k, l]) => `<button type="button" data-palette="${k}" class="${s.palette === k ? 'btn-primary' : ''}">${l}</button>`).join('')}
                 </div>
               </div>
             </div>
-          </div>`;
+          </div>
+          <p class="app-version">Versão do aplicativo v${APP_VERSION}</p>`;
       }
 
       /* Renderização Principal */
       const TABS = [
-        ['inicio', 'Início', '🏠'],
-        ['graficos', 'Gráficos', '📈'],
-        ['registros', 'Registros', '📋'],
-        ['bolus', 'Bolus', '💉'],
-        ['ajustes', 'Ajustes', '⚙️']
+        ['inicio', 'Início', 'home'],
+        ['graficos', 'Gráficos', 'chart'],
+        ['registros', 'Registros', 'list'],
+        ['bolus', 'Bolus', 'syringe'],
+        ['ajustes', 'Ajustes', 'settings']
       ];
 
       function render() {
-        $('#desk-nav').innerHTML = TABS.map(([id, label, icon]) =>
-          `<button type="button" class="nav-btn" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}><span>${icon}</span><span>${label}</span></button>`
+        $('#desk-nav').innerHTML = TABS.map(([id, label, iconName]) =>
+          `<button type="button" class="nav-btn" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}><span>${icon(iconName)}</span><span>${label}</span></button>`
         ).join('');
 
-        $('#mob-nav').innerHTML = TABS.map(([id, label]) =>
-          `<button type="button" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${label}</button>`
+        $('#mob-nav').innerHTML = TABS.map(([id, label, iconName]) =>
+          `<button type="button" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}><span class="mobile-tab-icon">${icon(iconName, 16)}</span><span>${label}</span></button>`
         ).join('');
 
         const titleObj = TABS.find((t) => t[0] === ui.tab);
@@ -1560,8 +1780,9 @@
         $('#f-time').value = rec ? rec.time : nowTimeStr();
         $('#f-glucose').value = rec ? rec.glucose : (prefill?.glucose || '');
         $('#f-cat').value = rec ? rec.category : 'Pré-refeição';
-        $('#f-workout').value = rec ? (rec.workout || 'Nenhum') : 'Nenhum';
-        $('#f-post2h').checked = rec ? Boolean(rec.post2h) : false;
+        $('#f-workout').value = rec ? (rec.workout || 'Nenhum') : (prefill?.workout || 'Nenhum');
+        $('#f-post2h').checked = rec ? Boolean(rec.post2h) : Boolean(prefill?.post2h);
+        ui.pendingBolusCalculation = rec ? (rec.bolusCalculation || null) : (prefill?.bolusCalculation || null);
         $('#f-carbs').value = rec && rec.carbs ? rec.carbs : (prefill?.carbs || '');
         $('#f-rapid').value = rec && rec.rapid ? rec.rapid : (prefill?.rapid || '');
         $('#f-slow').value = rec && rec.slow ? rec.slow : '';
@@ -1574,6 +1795,7 @@
       function closeRecordModal() {
         $('#rec-modal').classList.remove('open');
         ui.editingId = null;
+        ui.pendingBolusCalculation = null;
       }
 
       /* Eventos Globais */
@@ -1615,6 +1837,7 @@
           if (found) openRecordModal(found);
         } else if (btn.dataset.palette) {
           state.settings.palette = btn.dataset.palette;
+          if (btn.dataset.palette === 'dark-red') state.settings.skin = 'dark';
           applyTheme();
           persistChange('Paleta atualizada.');
         } else if (btn.id === 'desk-add-btn' || btn.id === 'mob-add-btn') {
@@ -1640,18 +1863,50 @@
           toast('Client ID salvo! Clique em Conectar Google Drive.');
           render();
         } else if (btn.id === 'btn-save-clinical') {
-          state.settings.targetMin = Math.max(40, num($('#s-tmin')?.value) || 70);
-          state.settings.targetMax = Math.max(state.settings.targetMin + 10, num($('#s-tmax')?.value) || 180);
-          state.settings.hypoAlert = Math.max(40, num($('#s-hypo')?.value) || 80);
-          state.settings.bolusTarget = Math.max(60, num($('#s-btarget')?.value) || 110);
-          state.settings.icr = Math.max(1, num($('#s-icr')?.value) || 15);
-          state.settings.isf = Math.max(5, num($('#s-isf')?.value) || 45);
+          const clinicalValues = {
+            targetMin: Number($('#s-tmin').value),
+            targetMax: Number($('#s-tmax').value),
+            hypoAlert: Number($('#s-hypo').value),
+            bolusTarget: Number($('#s-btarget').value),
+            icr: Number($('#s-icr').value),
+            isf: Number($('#s-isf').value)
+          };
+          if (!Object.values(clinicalValues).every(Number.isFinite)) {
+            toast('Preencha todos os parâmetros clínicos com valores válidos.');
+            return;
+          }
+          if (clinicalValues.targetMin < 40 || clinicalValues.targetMax < clinicalValues.targetMin + 10 ||
+              clinicalValues.targetMin > 890 || clinicalValues.targetMax > 900 ||
+              clinicalValues.hypoAlert < 40 || clinicalValues.bolusTarget < 60 ||
+              clinicalValues.hypoAlert > 900 || clinicalValues.bolusTarget > 900 ||
+              clinicalValues.icr < 1 || clinicalValues.isf < 5) {
+            toast('Confira os limites e a relação entre os parâmetros clínicos.');
+            return;
+          }
+          if (!$('#s-clinical-confirmed').checked) {
+            toast('Confirme que os parâmetros foram definidos pela sua equipe de saúde.');
+            return;
+          }
+          Object.assign(state.settings, clinicalValues, {
+            clinicalParametersConfirmed: true,
+            clinicalParametersConfirmationText: CLINICAL_CONFIRMATION_TEXT
+          });
           persistChange('Parâmetros clínicos salvos.');
         } else if (btn.id === 'btn-apply-bolus') {
           openRecordModal(null, {
             glucose: btn.dataset.bg,
             carbs: btn.dataset.bc,
-            rapid: btn.dataset.br
+            rapid: btn.dataset.br,
+            post2h: ui.bolus.post2h,
+            bolusCalculation: {
+              carbohydrateUnits: Number(btn.dataset.food),
+              correctionUnits: Number(btn.dataset.correction),
+              icr: Number(btn.dataset.icr),
+              isf: Number(btn.dataset.isf),
+              target: Number(btn.dataset.target),
+              effectFactor: Number(btn.dataset.effectFactor),
+              estimate: Number(btn.dataset.br)
+            }
           });
         } else if (btn.id === 'btn-dl-json') {
           const data = JSON.stringify({
@@ -1690,9 +1945,19 @@
           ui.search = el.value;
           const box = $('#rec-list-box');
           if (box) box.innerHTML = buildRecordsListHtml();
-        } else if (el.id === 'b-glucose' || el.id === 'b-carbs') {
+        } else if (el.id === 'b-glucose' || el.id === 'b-carbs' || el.id === 'b-effect-factor' || el.id === 'b-effect-range') {
           if (el.id === 'b-glucose') ui.bolus.glucose = el.value;
           if (el.id === 'b-carbs') ui.bolus.carbs = el.value;
+          if (el.id === 'b-effect-factor' || el.id === 'b-effect-range') {
+            ui.bolus.effectFactor = el.value;
+            const factorInput = $('#b-effect-factor');
+            const factorRange = $('#b-effect-range');
+            if (factorInput && el.id === 'b-effect-range') factorInput.value = el.value;
+            if (factorRange && el.id === 'b-effect-factor' && el.value !== '') {
+              const factor = Number(String(el.value).replace(',', '.'));
+              if (Number.isFinite(factor) && factor >= 0.1 && factor <= 2) factorRange.value = String(factor);
+            }
+          }
           const box = $('#bolus-result-box');
           if (box) box.innerHTML = buildBolusResultHtml();
         }
@@ -1700,9 +1965,8 @@
 
       document.addEventListener('change', async (e) => {
         const el = e.target;
-        if (el.id === 'b-workout' || el.id === 'b-post2h') {
-          if (el.id === 'b-workout') ui.bolus.workout = el.value;
-          if (el.id === 'b-post2h') ui.bolus.post2h = el.checked;
+        if (el.id === 'b-post2h') {
+          ui.bolus.post2h = el.checked;
           const box = $('#bolus-result-box');
           if (box) box.innerHTML = buildBolusResultHtml();
         } else if (el.id === 'inp-up-json' && el.files && el.files[0]) {
@@ -1713,7 +1977,7 @@
             state.records = mergeRecords(state.records, parsed.records);
             if (parsed.settings && typeof parsed.settings === 'object') {
               const keptClientId = state.settings.googleClientId;
-              state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings, googleClientId: keptClientId };
+              state.settings = mergeSettings(parsed.settings, { googleClientId: keptClientId });
               applyTheme();
             }
             await persistChange(`${parsed.records.length} registro(s) importado(s)!`);
@@ -1742,6 +2006,7 @@
           rapid: num($('#f-rapid').value),
           slow: num($('#f-slow').value),
           workout: $('#f-workout').value,
+          bolusCalculation: ui.pendingBolusCalculation,
           note: $('#f-note').value.trim(),
           updatedAt: Date.now()
         });
