@@ -618,6 +618,12 @@
       gap: 10px;
     }
 
+    .form-row > * { min-width: 0; }
+
+    @media (max-width: 520px) {
+      .bolus-inputs { grid-template-columns: minmax(0, 1fr); }
+    }
+
     .check-row {
       display: flex;
       align-items: center;
@@ -947,7 +953,7 @@
         filter: 'all',
         editingId: null,
         pendingBolusCalculation: null,
-        bolus: { glucose: '', carbs: '', effectFactor: '1', post2h: false },
+        bolus: { glucose: '', carbs: '', effectFactor: '1' },
         drive: {
           token: null,
           expiresAt: 0,
@@ -1557,7 +1563,7 @@
           <div class="grid-2">
             <div class="card">
               <div class="card-title"><span>${icon('syringe')} Calculadora de bolus</span></div>
-              <div class="form-row">
+              <div class="form-row bolus-inputs">
                 <div class="field">
                   <label for="b-glucose">Glicemia atual (mg/dL)</label>
                   <input type="number" id="b-glucose" value="${esc(ui.bolus.glucose)}" min="15" max="900" inputmode="numeric" placeholder="Ex.: 145">
@@ -1575,10 +1581,6 @@
                 </div>
                 <p class="sub" id="b-effect-help" style="margin:6px 0 0">1 = padrão · 1,5 = 50% a mais · 0,5 = metade. O fator multiplica o total calculado (alimento + correção) e volta a 1 ao reabrir o app.</p>
               </div>
-              <label class="check-row">
-                <input type="checkbox" id="b-post2h" ${ui.bolus.post2h ? 'checked' : ''}>
-                <span>Estou medindo 2h após refeição</span>
-              </label>
             </div>
 
             <div class="card" id="bolus-result-box" role="status" aria-live="polite" aria-atomic="true">${buildBolusResultHtml()}</div>
@@ -1646,11 +1648,6 @@
         const rawCorr = isf > 0 && g > bolusTarget ? (g - bolusTarget) / isf : 0;
         const total = Math.max(0, (carbUnits + rawCorr) * effectFactor);
         const rounded = Math.round(total * 2) / 2;
-        const contextWarnings = [];
-        if (ui.bolus.post2h) {
-          contextWarnings.push('Medição 2h após refeição: este contexto não desativa automaticamente a correção.');
-        }
-
         return `
           <div class="card-title"><span>Estimativa matemática</span></div>
           <div class="bolus-dose">
@@ -1663,7 +1660,6 @@
             <div class="stat-box"><span>Correção (base)</span><b>${fmtNum(rawCorr)} U</b></div>
             <div class="stat-box"><span>Fator</span><b>×${fmtNum(effectFactor)}</b></div>
           </div>
-          ${contextWarnings.length ? `<div class="alert-note"><b>Contexto importante</b>${contextWarnings.map((warning) => `<div>${warning}</div>`).join('')}</div>` : ''}
           <div class="alert-note">
             <b>Limitações</b>
             Esta estimativa não considera tendência da glicemia ou absorção da refeição. Confirme com sua equipe se o incremento de 0,5 U corresponde ao seu dispositivo.
@@ -1897,7 +1893,6 @@
             glucose: btn.dataset.bg,
             carbs: btn.dataset.bc,
             rapid: btn.dataset.br,
-            post2h: ui.bolus.post2h,
             bolusCalculation: {
               carbohydrateUnits: Number(btn.dataset.food),
               correctionUnits: Number(btn.dataset.correction),
@@ -1965,11 +1960,7 @@
 
       document.addEventListener('change', async (e) => {
         const el = e.target;
-        if (el.id === 'b-post2h') {
-          ui.bolus.post2h = el.checked;
-          const box = $('#bolus-result-box');
-          if (box) box.innerHTML = buildBolusResultHtml();
-        } else if (el.id === 'inp-up-json' && el.files && el.files[0]) {
+        if (el.id === 'inp-up-json' && el.files && el.files[0]) {
           try {
             const text = await el.files[0].text();
             const parsed = JSON.parse(text);
